@@ -1,0 +1,25 @@
+name: Setup ambiente
+description: Checkout, configuración de Node.js y caché de dependencias npm.
+inputs:
+  node-version:
+    description: Versión de Node.js
+    required: false
+    default: '20'
+runs:
+  using: composite
+  steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Caché de dependencias npm
+      uses: actions/cache@v4
+      with:
+        path: ~/.npm
+        key: npm-${{ runner.os }}-${{ hashFiles('**/package-lock.json') }}
+        restore-keys: |
+          npm-${{ runner.os }}-
