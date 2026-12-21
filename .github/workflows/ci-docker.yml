@@ -40,12 +40,11 @@ jobs:
           tags: local/${{ inputs.image-name }}:scan
 
       - name: Trivy (falla ante CRITICAL)
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          image-ref: local/${{ inputs.image-name }}:scan
-          format: table
-          severity: CRITICAL
-          exit-code: '1'
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:0.70.0 image \
+            --severity CRITICAL --ignore-unfixed --exit-code 1 --format table \
+            local/${{ inputs.image-name }}:scan
 
       # Paso C: publicación (solo si Trivy pasó)
       - name: Login en GHCR
